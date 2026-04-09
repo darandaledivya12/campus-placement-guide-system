@@ -1,0 +1,98 @@
+/* =========================
+   GLOBAL
+========================= */
+body {
+    background: linear-gradient(to bottom, #0d6efd, #6610f2);
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #ffffff;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+.container {
+    max-width: 900px;
+}
+
+/* =========================
+   PAGE HEADING
+========================= */
+h2 {
+    font-weight: bold;
+}
+
+/* =========================
+   QUIZ CARD AREA
+========================= */
+#quiz {
+    background: #ffffff;
+    color: #333;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+/* =========================
+   QUESTIONS
+========================= */
+#quiz p {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+/* =========================
+   OPTIONS (RADIO)
+========================= */
+#quiz input[type="radio"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+#quiz label {
+    cursor: pointer;
+}
+
+/* spacing between options */
+#quiz br {
+    line-height: 1.8;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+.btn {
+    border-radius: 25px;
+    padding: 8px 22px;
+    font-size: 14px;
+    transition: transform 0.2s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+/* =========================
+   RESULT SECTION
+========================= */
+#result {
+    margin-top: 20px;
+    background: #ffffff;
+    color: #333;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+/* =========================
+   ANSWER FEEDBACK
+========================= */
+.correct {
+    color: green;
+    font-weight: bold;
+}
+
+.wrong {
+    color: red;
+    font-weight: bold;
+}

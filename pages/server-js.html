@@ -1,0 +1,44 @@
+const express = require("express");
+const mysql = require("mysql");
+const bodyParser = require("body-parser");
+const path = require("path");
+
+const app = express();
+
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.static("public"));
+
+const db = mysql.createConnection({
+    host: "localhost",
+    user: "root",
+    password: "",
+    database: "placement_db"
+});
+
+db.connect(err => {
+    if (err) throw err;
+    console.log("Database Connected");
+});
+
+app.post("/login", (req, res) => {
+    const { email, password } = req.body;
+
+    const sql = "SELECT * FROM users WHERE email=? AND password=?";
+    db.query(sql, [email, password], (err, result) => {
+        if (result.length > 0) {
+
+            if (result[0].role === "admin") {
+                res.redirect("/admin-dashboard.html");
+            } else {
+                res.redirect("/staff-dashboard.html");
+            }
+
+        } else {
+            res.send("Invalid Login");
+        }
+    });
+});
+
+app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+});
