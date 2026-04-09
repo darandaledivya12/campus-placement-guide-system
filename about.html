@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlacementPro — Campus Placement Guide System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --bg2: #ffffff;
+  --bg3: #f7f9ff;
+  --surface: #e8edf8;
+  --surface2: #dce4f5;
+  --border: rgba(99,120,200,0.13);
+  --border2: rgba(99,120,200,0.22);
+  --green: #0ea472;
+  --green-dim: #0b8a5f;
+  --green-bg: rgba(14,164,114,0.08);
+  --green-bg2: rgba(14,164,114,0.15);
+  --blue: #3b82f6;
+  --blue-bg: rgba(59,130,246,0.1);
+  --amber: #d97706;
+  --amber-bg: rgba(217,119,6,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --purple: #7c3aed;
+  --purple-bg: rgba(124,58,237,0.1);
+  --text: #1e293b;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow: 0 4px 24px rgba(99,120,200,0.12);
+  --shadow-green: 0 0 30px rgba(14,164,114,0.18);
+  --accent: #6366f1;
+  --accent-bg: rgba(99,102,241,0.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
+
+/* ── APP SHELL ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;min-width:240px;background:linear-gradient(160deg,#f8faff 0%,#eef1fb 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;position:relative;z-index:10}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,#6366f1,transparent);opacity:.25}
+.logo-area{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,#6366f1,#3b82f6,#0ea472);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.5px}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:2px}
+.nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{padding:8px 20px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-left:3px solid transparent;transition:all .2s;position:relative}
+.nav-item .icon{width:18px;height:18px;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);border-left-color:var(--accent)}
+.nav-badge{margin-left:auto;background:linear-gradient(135deg,#6366f1,#3b82f6);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.readiness-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.readiness-label span{font-size:12px;color:var(--green);font-weight:600}
+.pbar{height:6px;background:var(--surface);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;background:linear-gradient(90deg,#6366f1,#3b82f6,#0ea472);border-radius:3px;transition:width .5s ease}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:32px;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:28px}
+.page-header h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.page-header p{font-size:14px;color:var(--text2);margin-top:4px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.card h3{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);font-weight:600;margin-bottom:14px}
+.card-grid{display:grid;gap:14px}
+.card-grid.col2{grid-template-columns:1fr 1fr}
+.card-grid.col3{grid-template-columns:repeat(3,1fr)}
+.card-grid.col4{grid-template-columns:repeat(4,1fr)}
+
+/* ── STAT CARDS ── */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-align:center;position:relative;overflow:hidden;transition:border-color .2s}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#6366f1,#3b82f6,#0ea472);opacity:0;transition:opacity .2s;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card:hover::before{opacity:1}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--accent)}
+.stat-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+
+/* ── SKILL BARS ── */
+.skill-row{margin-bottom:12px}
+.skill-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.skill-name{color:var(--text2)}
+.skill-pct{color:var(--text);font-weight:600}
+.skill-bar{height:6px;background:var(--surface);border-radius:3px;overflow:hidden}
+.skill-fill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font-size:13px;font-weight:600;border-radius:var(--radius-sm);cursor:pointer;border:none;font-family:'Space Grotesk',sans-serif;transition:all .2s;letter-spacing:.3px}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border:none}
+.btn-primary:hover{background:linear-gradient(135deg,#4f46e5,#4338ca);transform:translateY(-1px);box-shadow:0 4px 16px rgba(99,102,241,0.35)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── TAGS ── */
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.5px}
+.tag-green{background:var(--green-bg2);color:var(--green)}
+.tag-blue{background:var(--blue-bg);color:var(--blue)}
+.tag-amber{background:var(--amber-bg);color:var(--amber)}
+.tag-red{background:var(--red-bg);color:var(--red)}
+.tag-purple{background:var(--purple-bg);color:var(--purple)}
+
+/* ── QUIZ ── */
+.quiz-wrap{max-width:640px}
+.quiz-progress{display:flex;gap:4px;margin-bottom:20px}
+.q-dot{flex:1;height:4px;background:var(--surface);border-radius:2px;transition:background .3s}
+.q-dot.done{background:var(--green)}
+.q-dot.active{background:var(--blue)}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:14px}
+.q-meta{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.q-text{font-size:16px;line-height:1.6;color:var(--text);margin-bottom:18px;font-weight:500}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{padding:12px 16px;border:1px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;background:#fff;color:var(--text2);text-align:left;font-family:'Space Grotesk',sans-serif;font-weight:500;transition:all .15s;display:flex;align-items:center;gap:10px}
+.opt-letter{width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--text3);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opt:hover:not(:disabled){border-color:#6366f1;color:var(--accent);background:var(--accent-bg)}
+.opt:hover:not(:disabled) .opt-letter{background:var(--accent-bg);color:var(--accent)}
+.opt.correct{border-color:var(--green)!important;background:var(--green-bg)!important;color:var(--green)!important}
+.opt.correct .opt-letter{background:var(--green);color:#000}
+.opt.wrong{border-color:var(--red)!important;background:var(--red-bg)!important;color:var(--red)!important}
+.opt.wrong .opt-letter{background:var(--red);color:#fff}
+.opt:disabled{cursor:not-allowed}
+.quiz-result-card{background:linear-gradient(135deg,#fff,#f0f4ff);border:2px solid #6366f1;border-radius:var(--radius-xl);padding:32px;text-align:center;max-width:480px;box-shadow:0 8px 32px rgba(99,102,241,0.12)}
+.result-score{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;background:linear-gradient(135deg,#6366f1,#0ea472);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.result-pct{font-size:14px;color:var(--text2);margin-top:4px}
+.result-msg{font-size:15px;color:var(--text);margin:16px 0;line-height:1.5}
+
+/* ── INTERVIEW ── */
+.interview-controls{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.select-custom{padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;background:#fff;color:var(--text);font-family:'Space Grotesk',sans-serif;font-weight:500;cursor:pointer;outline:none}
+.select-custom:focus{border-color:#6366f1}
+.chat-window{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.bubble{padding:13px 16px;border-radius:var(--radius);font-size:13px;line-height:1.65;max-width:80%;animation:bubblePop .2s ease}
+@keyframes bubblePop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.bubble-ai{background:#f8faff;border:1px solid var(--border2);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble-ai .ai-badge{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.bubble-user{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;font-weight:500}
+.bubble-thinking{background:#f8faff;border:1px solid var(--border2);align-self:flex-start;border-bottom-left-radius:4px;padding:13px 18px}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text3);animation:bounce 1.2s infinite}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-row{display:flex;gap:10px}
+.chat-input{flex:1;padding:12px 16px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;background:#fff;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;transition:border-color .2s}
+.chat-input:focus{border-color:#6366f1}
+.chat-input::placeholder{color:var(--text3)}
+
+/* ── COMPANIES ── */
+.co-filters{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.co-filter{padding:6px 16px;border-radius:20px;border:1px solid var(--border2);font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);font-family:'Space Grotesk',sans-serif;transition:all .2s}
+.co-filter.active,.co-filter:hover{background:var(--green-bg2);color:var(--green);border-color:var(--green)}
+.co-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.co-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;transition:all .2s;cursor:default}
+.co-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.co-emoji{font-size:28px;margin-bottom:10px;display:block}
+.co-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text)}
+.co-pkg{font-size:13px;color:var(--green);font-weight:600;margin:4px 0}
+.co-type{font-size:11px;color:var(--text3);margin-bottom:10px}
+
+/* ── RESOURCES ── */
+.res-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:12px}
+.res-row:last-child{border-bottom:none;padding-bottom:0}
+.res-left{display:flex;align-items:center;gap:10px}
+.res-icon{width:32px;height:32px;border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.res-name{font-size:13px;font-weight:500;color:var(--text)}
+.res-desc{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── TRACKER ── */
+.check-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s}
+.check-item:last-child{border-bottom:none}
+.check-item:hover{padding-left:4px}
+.checkbox{width:20px;height:20px;border-radius:6px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:11px;font-weight:700}
+.checkbox.done{background:var(--green);border-color:var(--green);color:#000}
+.check-label{font-size:13px;color:var(--text);transition:color .2s}
+.check-label.done{color:var(--text3);text-decoration:line-through}
+
+/* ── ROADMAP ── */
+.roadmap{display:flex;flex-direction:column;gap:0}
+.rm-step{display:flex;gap:16px;position:relative}
+.rm-step:not(:last-child)::before{content:'';position:absolute;left:19px;top:40px;width:2px;height:calc(100% - 20px);background:linear-gradient(to bottom,var(--green),transparent)}
+.rm-dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;flex-shrink:0;border:2px solid var(--border2)}
+.rm-content{padding-bottom:24px;flex:1}
+.rm-content h4{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.rm-content p{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ── TIPS ── */
+.tip-card{background:var(--bg2);border-left:3px solid var(--green);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 16px;margin-bottom:10px;font-size:13px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.tip-card.blue{border-left-color:var(--blue)}
+.tip-card.amber{border-left-color:var(--amber)}
+.tip-card.purple{border-left-color:var(--purple)}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ── QUICK ACTIONS ── */
+.qa-grid{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ── GLOW DOT ── */
+.glow-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  .sidebar{width:60px;min-width:60px}
+  .logo-area,.nav-section,.nav-item span:not(.icon),.sidebar-footer .readiness-label span,.sidebar-footer{display:none}
+  .nav-item{padding:13px;justify-content:center}
+  .co-grid,.card-grid.col3,.card-grid.col4{grid-template-columns:1fr 1fr}
+  .card-grid.col2{grid-template-columns:1fr}
+  .page{padding:20px}
+}
+@media(max-width:600px){
+  .co-grid{grid-template-columns:1fr}
+  .card-grid.col2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <div class="logo">PlacementPro</div>
+      <div class="logo-sub">Campus Guide System</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="nav('dashboard',this)"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="nav-item" onclick="nav('aptitude',this)"><span class="icon">🧠</span><span>Aptitude Quiz</span></div>
+      <div class="nav-item" onclick="nav('interview',this)"><span class="icon">🎙</span><span>Mock Interview</span><span class="nav-badge">AI</span></div>
+      <div class="nav-section">Explore</div>
+      <div class="nav-item" onclick="nav('companies',this)"><span class="icon">🏢</span><span>Companies</span></div>
+      <div class="nav-item" onclick="nav('resources',this)"><span class="icon">📚</span><span>Resources</span></div>
+      <div class="nav-section">Plan</div>
+      <div class="nav-item" onclick="nav('tracker',this)"><span class="icon">✅</span><span>Prep Tracker</span></div>
+      <div class="nav-item" onclick="nav('roadmap',this)"><span class="icon">🗺</span><span>Roadmap</span></div>
+      <div class="nav-item" onclick="nav('tips',this)"><span class="icon">💡</span><span>Tips & Tricks</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="readiness-label">Readiness <span id="overall-pct">42%</span></div>
+      <div class="pbar"><div class="pbar-fill" id="overall-bar" style="width:42%"></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>Welcome back 👋</h2>
+        <p>Track and improve your campus placement preparation</p>
+      </div>
+      <div class="card-grid col4" style="margin-bottom:16px">
+        <div class="stat-card"><div class="stat-val" id="s-quiz">0</div><div class="stat-lbl">Quizzes Done</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-interview">0</div><div class="stat-lbl">Mock Interviews</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-tasks">0</div><div class="stat-lbl">Tasks Done</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-score">—</div><div class="stat-lbl">Last Quiz Score</div></div>
+      </div>
+      <div class="card-grid col2">
+        <div class="card">
+          <h3>Skill Progress</h3>
+          <div class="skill-row"><div class="skill-head"><span class="skill-name">Aptitude</span><span class="skill-pct" id="dp-apt">40%</span></div><div class="skill-bar"><div class="skill-fill" id="db-apt" style="width:40%;background:linear-gradient(90deg,#00e5a0,#4da6ff)"></div></div></div>
+          <div class="skill-row"><div class="skill-head"><span class="skill-name">Technical / DSA</span><span class="skill-pct" id="dp-tech">30%</span></div><div class="skill-bar"><div class="skill-fill" id="db-tech" style="width:30%;background:linear-gradient(90deg,#4da6ff,#b388ff)"></div></div></div>
+          <div class="skill-row"><div class="skill-head"><span class="skill-name">Communication</span><span class="skill-pct" id="dp-comm">55%</span></div><div class="skill-bar"><div class="skill-fill" id="db-comm" style="width:55%;background:linear-gradient(90deg,#b388ff,#ff6b6b)"></div></div></div>
+          <div class="skill-row" style="margin-bottom:0"><div class="skill-head"><span class="skill-name">Resume Readiness</span><span class="skill-pct" id="dp-res">60%</span></div><div class="skill-bar"><div class="skill-fill" id="db-res" style="width:60%;background:linear-gradient(90deg,#ffbe3d,#ff6b6b)"></div></div></div>
+        </div>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="navTo('aptitude')">🧠 Start Aptitude Quiz</button>
+            <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="navTo('interview')">🎙 Start Mock Interview</button>
+            <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="navTo('tracker')">✅ Open Prep Tracker</button>
+            <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="navTo('companies')">🏢 Browse Companies</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Daily Motivation</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="tip-card">Practice at least <strong>3 DSA problems</strong> daily. Consistency beats intensity.</div>
+          <div class="tip-card blue">Keep your resume to <strong>1 page</strong>. Quantify every achievement with numbers.</div>
+          <div class="tip-card purple">Use the <strong>STAR method</strong> for every behavioral interview answer.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Placement Calendar</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center">
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Phase 1</div>
+            <div style="font-size:13px;color:var(--text);font-weight:600;margin-top:4px">Resume Building</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">June – July</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center">
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Phase 2</div>
+            <div style="font-size:13px;color:var(--text);font-weight:600;margin-top:4px">Online Tests</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">August</div>
+          </div>
+          <div style="background:var(--green-bg);border:1px solid var(--green);border-radius:var(--radius-sm);padding:12px;text-align:center">
+            <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:1px">Phase 3</div>
+            <div style="font-size:13px;color:var(--text);font-weight:600;margin-top:4px">Interviews</div>
+            <div style="font-size:11px;color:var(--green);margin-top:4px">Sep – Oct ← Now</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center">
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Phase 4</div>
+            <div style="font-size:13px;color:var(--text);font-weight:600;margin-top:4px">Offers & Joining</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">November</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ APTITUDE QUIZ ═══ -->
+    <div class="page" id="page-aptitude">
+      <div class="page-header">
+        <h2>Aptitude Quiz 🧠</h2>
+        <p>Test your quantitative, logical &amp; verbal reasoning</p>
+      </div>
+      <div class="quiz-wrap">
+        <div id="quiz-progress-bar" class="quiz-progress"></div>
+        <div id="quiz-content"></div>
+      </div>
+    </div>
+
+    <!-- ═══ MOCK INTERVIEW ═══ -->
+    <div class="page" id="page-interview">
+      <div class="page-header">
+        <h2>AI Mock Interview 🎙</h2>
+        <p>Practice with AI — get instant, personalized feedback on every answer</p>
+      </div>
+      <div class="interview-controls">
+        <select id="int-type" class="select-custom">
+          <option value="general">General HR Round</option>
+          <option value="technical">Technical Round</option>
+          <option value="behavioral">Behavioral (STAR)</option>
+          <option value="gd">Group Discussion Topics</option>
+        </select>
+        <select id="int-company" class="select-custom">
+          <option value="">Any Company</option>
+          <option value="TCS">TCS</option>
+          <option value="Infosys">Infosys</option>
+          <option value="Wipro">Wipro</option>
+          <option value="Amazon">Amazon</option>
+          <option value="Cognizant">Cognizant</option>
+        </select>
+        <button class="btn btn-primary" onclick="startInterview()">▶ Start Interview</button>
+        <button class="btn btn-outline" onclick="clearInterview()">✕ Clear</button>
+      </div>
+      <div class="chat-window" id="chat-window"></div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="user-answer" placeholder="Type your answer and press Enter..." onkeydown="if(event.key==='Enter')sendAnswer()">
+        <button class="btn btn-primary" onclick="sendAnswer()">Send ↗</button>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text3)">
+        <span class="glow-dot"></span>Powered by Claude AI — your answers are analyzed in real-time
+      </div>
+    </div>
+
+    <!-- ═══ COMPANIES ═══ -->
+    <div class="page" id="page-companies">
+      <div class="page-header">
+        <h2>Top Recruiting Companies 🏢</h2>
+        <p>Companies that actively recruit from engineering campuses</p>
+      </div>
+      <div class="co-filters">
+        <button class="co-filter active" onclick="filterCo('all',this)">All</button>
+        <button class="co-filter" onclick="filterCo('IT',this)">IT / Software</button>
+        <button class="co-filter" onclick="filterCo('Core',this)">Core Engineering</button>
+        <button class="co-filter" onclick="filterCo('Finance',this)">Finance</button>
+        <button class="co-filter" onclick="filterCo('Consulting',this)">Consulting</button>
+        <button class="co-filter" onclick="filterCo('Product',this)">Product</button>
+      </div>
+      <div class="co-grid" id="co-grid"></div>
+      <div class="card" style="margin-top:16px">
+        <h3>Placement Process Overview</h3>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center">
+          <div style="padding:12px;background:var(--bg3);border-radius:var(--radius-sm)"><div style="font-size:18px;margin-bottom:6px">📝</div><div style="font-size:12px;color:var(--text2);font-weight:500">Resume Shortlist</div></div>
+          <div style="padding:12px;background:var(--bg3);border-radius:var(--radius-sm)"><div style="font-size:18px;margin-bottom:6px">🧮</div><div style="font-size:12px;color:var(--text2);font-weight:500">Online Aptitude Test</div></div>
+          <div style="padding:12px;background:var(--bg3);border-radius:var(--radius-sm)"><div style="font-size:18px;margin-bottom:6px">💻</div><div style="font-size:12px;color:var(--text2);font-weight:500">Technical Round</div></div>
+          <div style="padding:12px;background:var(--bg3);border-radius:var(--radius-sm)"><div style="font-size:18px;margin-bottom:6px">👥</div><div style="font-size:12px;color:var(--text2);font-weight:500">Group Discussion</div></div>
+          <div style="padding:12px;background:var(--green-bg);border:1px solid var(--green);border-radius:var(--radius-sm)"><div style="font-size:18px;margin-bottom:6px">🤝</div><div style="font-size:12px;color:var(--green);font-weight:500">HR Round + Offer</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RESOURCES ═══ -->
+    <div class="page" id="page-resources">
+      <div class="page-header">
+        <h2>Learning Resources 📚</h2>
+        <p>Curated, free study material for every stage of placement preparation</p>
+      </div>
+      <div class="card-grid col2">
+        <div class="card">
+          <h3>DSA &amp; Coding</h3>
+          <div class="res-row"><div class="res-left"><div class="res-icon">🟡</div><div><div class="res-name">LeetCode — Top 150</div><div class="res-desc">Must-solve interview questions</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://leetcode.com/studyplan/top-interview-150/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row"><div class="res-left"><div class="res-icon">🟢</div><div><div class="res-name">Striver's A2Z DSA Sheet</div><div class="res-desc">Structured DSA roadmap</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://takeuforward.org/strivers-a2z-dsa-course/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row" style="border-bottom:none;padding-bottom:0"><div class="res-left"><div class="res-icon">🟠</div><div><div class="res-name">GeeksForGeeks DSA</div><div class="res-desc">Articles + practice problems</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.geeksforgeeks.org/data-structures/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+        </div>
+        <div class="card">
+          <h3>Aptitude &amp; Reasoning</h3>
+          <div class="res-row"><div class="res-left"><div class="res-icon">📐</div><div><div class="res-name">IndiaBix</div><div class="res-desc">Quant, verbal & reasoning tests</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.indiabix.com/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row"><div class="res-left"><div class="res-icon">📋</div><div><div class="res-name">PrepInsta</div><div class="res-desc">Company-specific placement papers</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://prepinsta.com/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row" style="border-bottom:none;padding-bottom:0"><div class="res-left"><div class="res-icon">🧩</div><div><div class="res-name">MathsGuru</div><div class="res-desc">Shortcut tricks & formulas</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.geeksforgeeks.org/aptitude-gq/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+        </div>
+        <div class="card">
+          <h3>Interview Preparation</h3>
+          <div class="res-row"><div class="res-left"><div class="res-icon">🔍</div><div><div class="res-name">Glassdoor Interviews</div><div class="res-desc">Real interview experiences by company</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.glassdoor.co.in/Interview/index.htm" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row"><div class="res-left"><div class="res-icon">⚡</div><div><div class="res-name">InterviewBit</div><div class="res-desc">Mock interviews + coding</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.interviewbit.com/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row" style="border-bottom:none;padding-bottom:0"><div class="res-left"><div class="res-icon">🎓</div><div><div class="res-name">CS Fundamentals (GFG)</div><div class="res-desc">OS, DBMS, CN, OOP</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.geeksforgeeks.org/last-minute-notes-gq/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+        </div>
+        <div class="card">
+          <h3>Resume &amp; Career</h3>
+          <div class="res-row"><div class="res-left"><div class="res-icon">📄</div><div><div class="res-name">Overleaf Resume Templates</div><div class="res-desc">LaTeX ATS-friendly templates</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://www.overleaf.com/latex/templates/tagged/cv" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row"><div class="res-left"><div class="res-icon">🚀</div><div><div class="res-name">Novoresume</div><div class="res-desc">ATS-friendly online resume builder</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-blue">Freemium</span><a href="https://novoresume.com/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+          <div class="res-row" style="border-bottom:none;padding-bottom:0"><div class="res-left"><div class="res-icon">💼</div><div><div class="res-name">LinkedIn Profile Guide</div><div class="res-desc">Optimize your LinkedIn for recruiters</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag tag-green">Free</span><a href="https://university.linkedin.com/" target="_blank" class="btn btn-outline btn-sm">Open ↗</a></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TRACKER ═══ -->
+    <div class="page" id="page-tracker">
+      <div class="page-header">
+        <h2>Preparation Tracker ✅</h2>
+        <p>Check off tasks as you complete them to track your readiness</p>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:13px;color:var(--text2)">Overall Progress</span>
+          <span style="font-size:13px;font-weight:600;color:var(--green)" id="tracker-pct-lbl">0%</span>
+        </div>
+        <div class="pbar" style="height:10px"><div class="pbar-fill" id="tracker-fill" style="width:0%"></div></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:6px" id="tracker-count">0 of 21 tasks completed</div>
+      </div>
+      <div class="card-grid col3">
+        <div class="card"><h3>📄 Resume &amp; Profile</h3><div id="cl-resume"></div></div>
+        <div class="card"><h3>💻 Technical Skills</h3><div id="cl-tech"></div></div>
+        <div class="card"><h3>🗣 Soft Skills &amp; HR</h3><div id="cl-soft"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ ROADMAP ═══ -->
+    <div class="page" id="page-roadmap">
+      <div class="page-header">
+        <h2>Placement Roadmap 🗺</h2>
+        <p>Your step-by-step journey from preparation to offer letter</p>
+      </div>
+      <div class="card-grid col2">
+        <div class="card">
+          <h3>7-Step Journey</h3>
+          <div class="roadmap">
+            <div class="rm-step"><div class="rm-dot" style="background:var(--green-bg);color:var(--green);border-color:var(--green)">1</div><div class="rm-content"><h4>Build a Strong Resume</h4><p>Create a 1-page ATS-friendly resume. Include projects, internships, skills, and quantified achievements. Use Overleaf or Novoresume.</p></div></div>
+            <div class="rm-step"><div class="rm-dot" style="background:var(--blue-bg);color:var(--blue);border-color:var(--blue)">2</div><div class="rm-content"><h4>Master Core DSA</h4><p>Complete arrays, strings, linked lists, trees, graphs, and dynamic programming. Solve 200+ problems. Follow Striver's A2Z sheet systematically.</p></div></div>
+            <div class="rm-step"><div class="rm-dot" style="background:var(--purple-bg);color:var(--purple);border-color:var(--purple)">3</div><div class="rm-content"><h4>Aptitude &amp; Reasoning</h4><p>Practice quantitative (percentages, time-speed-distance, profit-loss), logical reasoning, and verbal ability. Target IndiaBix and PrepInsta.</p></div></div>
+            <div class="rm-step"><div class="rm-dot" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber)">4</div><div class="rm-content"><h4>Practice Online Tests</h4><p>Attempt previous year papers of TCS, Infosys, Wipro, Cognizant. Practice under timed conditions — 60 questions in 60 minutes.</p></div></div>
+            <div class="rm-step"><div class="rm-dot" style="background:var(--red-bg);color:var(--red);border-color:var(--red)">5</div><div class="rm-content"><h4>Technical Interview</h4><p>Revise DBMS, OS, Computer Networks, OOP thoroughly. Prepare basic system design. Practice explaining your projects clearly.</p></div></div>
+            <div class="rm-step"><div class="rm-dot" style="background:var(--green-bg);color:var(--green);border-color:var(--green)">6</div><div class="rm-content"><h4>HR &amp; Behavioral Round</h4><p>Prepare self-introduction, STAR-method answers, research your target companies, practice salary negotiation basics.</p></div></div>
+            <div class="rm-step" style="padding-bottom:0"><div class="rm-dot" style="background:var(--green);color:#000;border-color:var(--green)">✓</div><div class="rm-content"><h4>Apply, Appear &amp; Accept!</h4><p>Register on campus portal, attend PPTs, give your absolute best, and negotiate respectfully when you receive that well-deserved offer!</p></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Study Plan (Weekly)</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg3);border-radius:var(--radius-sm);font-size:13px"><span style="color:var(--text2)">Mon / Wed / Fri</span><span style="color:var(--green);font-weight:600">3 LeetCode Problems</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg3);border-radius:var(--radius-sm);font-size:13px"><span style="color:var(--text2)">Tue / Thu</span><span style="color:var(--blue);font-weight:600">Aptitude Practice</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg3);border-radius:var(--radius-sm);font-size:13px"><span style="color:var(--text2)">Saturday</span><span style="color:var(--purple);font-weight:600">Mock Interview / GD</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg3);border-radius:var(--radius-sm);font-size:13px"><span style="color:var(--text2)">Sunday</span><span style="color:var(--amber);font-weight:600">CS Fundamentals Revision</span></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0">
+            <h3>Key Formulas — Quick Reference</h3>
+            <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:monospace;background:var(--bg3);padding:12px;border-radius:var(--radius-sm)">
+              Speed = Distance / Time<br>
+              SI = (P × R × T) / 100<br>
+              CI = P(1 + R/100)^T − P<br>
+              Profit% = (Profit/CP) × 100<br>
+              Work = 1/Days (per day rate)<br>
+              Permutation = n! / (n−r)!<br>
+              Combination = n! / r!(n−r)!<br>
+              Average = Sum / Count
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TIPS ═══ -->
+    <div class="page" id="page-tips">
+      <div class="page-header">
+        <h2>Tips &amp; Tricks 💡</h2>
+        <p>Expert advice for every stage of the placement process</p>
+      </div>
+      <div class="card-grid col2">
+        <div class="card">
+          <h3>Resume Tips</h3>
+          <div class="tip-card">Use <strong>action verbs</strong>: Built, Developed, Improved, Achieved, Led, Reduced. Never use passive voice.</div>
+          <div class="tip-card">Always <strong>quantify achievements</strong>. "Improved performance by 40%" beats "Improved performance".</div>
+          <div class="tip-card">Keep resume to <strong>1 page</strong>. Use 10–11pt font, clean sections, no photos or personal info like DOB.</div>
+          <div class="tip-card">Tailor your resume <strong>keywords</strong> to match the job description for ATS to shortlist you.</div>
+        </div>
+        <div class="card">
+          <h3>Aptitude Shortcuts</h3>
+          <div class="tip-card blue">For <strong>percentages</strong>: 12.5% = 1/8, 16.67% = 1/6, 33.33% = 1/3. Memorize these fractions.</div>
+          <div class="tip-card blue">In <strong>Time &amp; Work</strong>: If A does in x days and B in y days, together = xy/(x+y) days.</div>
+          <div class="tip-card blue">For <strong>train problems</strong>: When crossing a pole, distance = train length. When crossing a platform, distance = train + platform length.</div>
+          <div class="tip-card blue">Eliminate wrong answers in MCQs by <strong>approximation</strong> — saves 30% time.</div>
+        </div>
+        <div class="card">
+          <h3>Interview Do's &amp; Don'ts</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px">✓ Do's</div>
+              <div style="font-size:13px;color:var(--text2);display:flex;flex-direction:column;gap:7px;line-height:1.5">
+                <span>✓ Research the company</span>
+                <span>✓ Ask thoughtful questions</span>
+                <span>✓ Use STAR method</span>
+                <span>✓ Dress professionally</span>
+                <span>✓ Arrive 10 mins early</span>
+                <span>✓ Bring resume copies</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px">✗ Don'ts</div>
+              <div style="font-size:13px;color:var(--text2);display:flex;flex-direction:column;gap:7px;line-height:1.5">
+                <span>✗ Bad-mouth past employer</span>
+                <span>✗ Ask only about salary</span>
+                <span>✗ Lie about skills</span>
+                <span>✗ Interrupt interviewer</span>
+                <span>✗ Use phone during wait</span>
+                <span>✗ Say "I don't know" and stop</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>DSA Problem Solving Strategy</h3>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="background:var(--green-bg2);color:var(--green);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div><div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Read carefully</strong> — Understand constraints, edge cases, input/output format before coding.</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="background:var(--blue-bg);color:var(--blue);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div><div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Brute force first</strong> — Think of the naive solution, then optimize. State time complexity at each step.</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="background:var(--purple-bg);color:var(--purple);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div><div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Think out loud</strong> — Interviewers value your thought process more than just getting the right answer.</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="background:var(--amber-bg);color:var(--amber);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">4</div><div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Test your code</strong> — Run through examples manually. Mention edge cases even if you don't code them.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const state = {
+  quiz: 0, interview: 0, tasks: 0, lastScore: '—',
+  aptPct: 40, techPct: 30, commPct: 55, resPct: 60
+};
+const checked = {};
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function nav(id, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (id === 'aptitude') initQuiz();
+  if (id === 'tracker') renderTracker();
+  if (id === 'companies') renderCompanies('all');
+}
+
+function navTo(id) {
+  const items = document.querySelectorAll('.nav-item');
+  const map = { dashboard: 0, aptitude: 1, interview: 2, companies: 3, resources: 4, tracker: 5, roadmap: 6, tips: 7 };
+  nav(id, items[map[id]]);
+}
+
+// ══════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════
+const questions = [
+  { q: "A train 150m long crosses a bridge 250m long at 36 km/h. Time taken?", opts: ["35s", "40s", "45s", "50s"], ans: 1, topic: "Time & Speed" },
+  { q: "If 20% of a number is 40, what is 50% of that number?", opts: ["80", "100", "120", "150"], ans: 1, topic: "Percentages" },
+  { q: "What comes next in the series: 2, 6, 12, 20, 30, ?", opts: ["40", "42", "44", "45"], ans: 1, topic: "Number Series" },
+  { q: "A can do a job in 10 days, B in 15 days. Together they finish in?", opts: ["5 days", "6 days", "7 days", "8 days"], ans: 1, topic: "Time & Work" },
+  { q: "Simple interest on ₹2000 at 10% p.a. for 3 years is?", opts: ["₹500", "₹600", "₹700", "₹800"], ans: 1, topic: "Simple Interest" },
+  { q: "If MANGO is coded as OCPIQ, how is APPLE coded?", opts: ["CRRNG", "CRRNF", "CRROG", "CRROF"], ans: 0, topic: "Coding-Decoding" },
+  { q: "A shopkeeper sells at 20% profit. If CP is ₹500, what is SP?", opts: ["₹550", "₹580", "₹600", "₹620"], ans: 2, topic: "Profit & Loss" },
+  { q: "The average of first 10 prime numbers is?", opts: ["12.9", "12.5", "11.9", "13.1"], ans: 0, topic: "Averages" },
+  { q: "How many ways can 4 people sit in a row?", opts: ["16", "24", "32", "48"], ans: 1, topic: "Permutation" },
+  { q: "A pipe fills a tank in 20 mins, another empties in 30 mins. Net fill time if both open?", opts: ["45 mins", "50 mins", "55 mins", "60 mins"], ans: 3, topic: "Pipes & Cisterns" },
+];
+
+let qIdx = 0, score = 0, answered = false, quizActive = false;
+
+function initQuiz() {
+  qIdx = 0; score = 0; answered = false; quizActive = true;
+  renderQuizProgress();
+  renderQuestion();
+}
+
+function renderQuizProgress() {
+  const bar = document.getElementById('quiz-progress-bar');
+  bar.innerHTML = questions.map((_, i) => `<div class="q-dot ${i < qIdx ? 'done' : i === qIdx ? 'active' : ''}"></div>`).join('');
+}
+
+function renderQuestion() {
+  const c = document.getElementById('quiz-content');
+  if (qIdx >= questions.length) { showQuizResult(); return; }
+  const q = questions[qIdx];
+  const letters = ['A', 'B', 'C', 'D'];
+  c.innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">Q${qIdx + 1} of ${questions.length} &nbsp;·&nbsp; ${q.topic}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o, i) => `<button class="opt" id="opt${i}" onclick="selectOpt(${i})">
+          <span class="opt-letter">${letters[i]}</span>${o}
+        </button>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+      <div style="font-size:13px;color:var(--text3)">Score: <strong style="color:var(--green)">${score}</strong> / ${qIdx}</div>
+      <div id="next-btn-wrap"></div>
+    </div>`;
+}
+
+function selectOpt(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIdx];
+  document.querySelectorAll('.opt').forEach(o => o.disabled = true);
+  document.getElementById('opt' + q.ans).classList.add('correct');
+  if (i !== q.ans) document.getElementById('opt' + i).classList.add('wrong');
+  else score++;
+  const w = document.getElementById('next-btn-wrap');
+  w.innerHTML = `<button class="btn btn-primary" onclick="nextQ()">Next Question →</button>`;
+}
+
+function nextQ() {
+  qIdx++; answered = false;
+  renderQuizProgress();
+  renderQuestion();
+}
+
+function showQuizResult() {
+  quizActive = false;
+  state.quiz++;
+  const pct = Math.round(score / questions.length * 100);
+  state.lastScore = pct + '%';
+  state.aptPct = Math.min(100, Math.round(40 + pct / 3));
+  updateDash();
+  const c = document.getElementById('quiz-content');
+  const bar = document.getElementById('quiz-progress-bar');
+  bar.innerHTML = questions.map(() => `<div class="q-dot done"></div>`).join('');
+  const msg = pct >= 80 ? '🎉 Outstanding! You\'re placement-ready in aptitude.' :
+    pct >= 60 ? '👍 Good job! Focus on your weak topics and retry.' :
+      '💪 Keep practicing! Consistency will get you there.';
+  c.innerHTML = `
+    <div class="quiz-result-card" style="margin:0 auto">
+      <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px">Quiz Complete</div>
+      <div class="result-score">${score}/${questions.length}</div>
+      <div class="result-pct">${pct}% Correct</div>
+      <div class="result-msg">${msg}</div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+        <button class="btn btn-primary" onclick="initQuiz()">Retry Quiz</button>
+        <button class="btn btn-outline" onclick="navTo('tracker')">Update Tracker</button>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// COMPANIES
+// ══════════════════════════════════════════════
+const companies = [
+  { name: "TCS", emoji: "💻", pkg: "3.5 – 7 LPA", type: "IT Services", cat: "IT", process: "TCS NQT + TR + HR" },
+  { name: "Infosys", emoji: "🖥", pkg: "4.0 – 6.5 LPA", type: "IT Services", cat: "IT", process: "Hackathon + HR" },
+  { name: "Wipro", emoji: "☁️", pkg: "3.5 – 6 LPA", type: "IT Services", cat: "IT", process: "NLTH Test + TR + HR" },
+  { name: "Cognizant", emoji: "🔵", pkg: "4.5 – 7 LPA", type: "IT Services", cat: "IT", process: "GenC Test + Interview" },
+  { name: "Accenture", emoji: "◆", pkg: "4.5 – 8 LPA", type: "Consulting", cat: "Consulting", process: "Cognitive + HR" },
+  { name: "Deloitte", emoji: "📈", pkg: "6 – 10 LPA", type: "Finance & Consulting", cat: "Finance", process: "Aptitude + Case + HR" },
+  { name: "KPMG", emoji: "🏦", pkg: "6.5 – 11 LPA", type: "Audit & Advisory", cat: "Finance", process: "Written + Interview" },
+  { name: "Amazon", emoji: "📦", pkg: "20 – 30 LPA", type: "Product / Tech", cat: "Product", process: "OA + 4-6 Interviews" },
+  { name: "L&T", emoji: "🏗", pkg: "5 – 8 LPA", type: "Core Engineering", cat: "Core", process: "GATE + Interview" },
+  { name: "BHEL", emoji: "⚡", pkg: "5.5 – 9 LPA", type: "PSU Electrical", cat: "Core", process: "GATE Score" },
+  { name: "Capgemini", emoji: "🔷", pkg: "4.0 – 7 LPA", type: "IT Services", cat: "IT", process: "iCocreate + Essay + HR" },
+  { name: "HCL Tech", emoji: "🟣", pkg: "3.5 – 6 LPA", type: "IT Services", cat: "IT", process: "Aptitude + TR + HR" },
+  { name: "McKinsey", emoji: "🎯", pkg: "20+ LPA", type: "Management Consulting", cat: "Consulting", process: "PST + Case Interviews" },
+  { name: "Tata Motors", emoji: "🚗", pkg: "4.5 – 7 LPA", type: "Automotive", cat: "Core", process: "Written + Interview" },
+  { name: "Goldman Sachs", emoji: "💰", pkg: "15 – 25 LPA", type: "Investment Banking", cat: "Finance", process: "HackerRank + Interviews" },
+  { name: "Google", emoji: "🌐", pkg: "25 – 45 LPA", type: "Product / Tech", cat: "Product", process: "OA + 5-6 Interviews" },
+];
+
+function renderCompanies(cat) {
+  const grid = document.getElementById('co-grid');
+  const list = cat === 'all' ? companies : companies.filter(c => c.cat === cat);
+  const catColors = { IT: 'tag-blue', Core: 'tag-amber', Finance: 'tag-green', Consulting: 'tag-purple', Product: 'tag-red' };
+  grid.innerHTML = list.map(c => `
+    <div class="co-card">
+      <span class="co-emoji">${c.emoji}</span>
+      <div class="co-name">${c.name}</div>
+      <div class="co-pkg">${c.pkg}</div>
+      <div class="co-type">${c.type}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+        <span class="tag ${catColors[c.cat]}">${c.cat}</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text3)">${c.process}</div>
+    </div>`).join('');
+}
+
+function filterCo(cat, el) {
+  document.querySelectorAll('.co-filter').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+  renderCompanies(cat);
+}
+
+renderCompanies('all');
+
+// ══════════════════════════════════════════════
+// TRACKER
+// ══════════════════════════════════════════════
+const checklists = {
+  resume: ["Create 1-page ATS resume", "Quantify all achievements", "Add LinkedIn profile", "Upload resume on campus portal", "Get resume reviewed by senior", "Add internship or project experience", "Prepare elevator pitch (self intro)"],
+  tech: ["Complete 100+ LeetCode problems", "Learn core DBMS concepts", "Study OS fundamentals", "Master Computer Networks basics", "Learn OOP with examples", "Revise sorting & searching algorithms", "Build and explain a mini-project"],
+  soft: ["Practice self-introduction (1 min)", "Prepare 5 STAR-method answers", "Research top 3 target companies", "Attend a mock GD session", "Practice email & business writing", "Learn salary negotiation basics", "Read current tech news daily"]
+};
+
+function renderTracker() {
+  renderCheckGroup('resume', 'cl-resume');
+  renderCheckGroup('tech', 'cl-tech');
+  renderCheckGroup('soft', 'cl-soft');
+  updateTrackerStats();
+}
+
+function renderCheckGroup(group, elId) {
+  const el = document.getElementById(elId);
+  el.innerHTML = checklists[group].map((item, i) => {
+    const key = group + i;
+    const done = !!checked[key];
+    return `<div class="check-item" onclick="toggleCheck('${key}','${group}',${i})">
+      <div class="checkbox ${done ? 'done' : ''}">${done ? '✓' : ''}</div>
+      <span class="check-label ${done ? 'done' : ''}">${item}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(key, group, i) {
+  checked[key] = !checked[key];
+  renderTracker();
+  state.tasks = Object.values(checked).filter(Boolean).length;
+  updateDash();
+  updateOverall();
+}
+
+function updateTrackerStats() {
+  const total = Object.values(checklists).reduce((a, b) => a + b.length, 0);
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('tracker-fill').style.width = pct + '%';
+  document.getElementById('tracker-pct-lbl').textContent = pct + '%';
+  document.getElementById('tracker-count').textContent = `${done} of ${total} tasks completed`;
+  state.resPct = Math.min(100, Math.round(60 + pct * 0.4));
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function updateDash() {
+  document.getElementById('s-quiz').textContent = state.quiz;
+  document.getElementById('s-interview').textContent = state.interview;
+  document.getElementById('s-tasks').textContent = state.tasks;
+  document.getElementById('s-score').textContent = state.lastScore;
+  setSkill('db-apt', 'dp-apt', state.aptPct);
+  setSkill('db-tech', 'dp-tech', state.techPct);
+  setSkill('db-comm', 'dp-comm', state.commPct);
+  setSkill('db-res', 'dp-res', state.resPct);
+}
+
+function setSkill(barId, pctId, pct) {
+  document.getElementById(barId).style.width = pct + '%';
+  document.getElementById(pctId).textContent = pct + '%';
+}
+
+function updateOverall() {
+  const total = Object.values(checklists).reduce((a, b) => a + b.length, 0);
+  const done = Object.values(checked).filter(Boolean).length;
+  const taskPct = done / total * 100;
+  const overall = Math.min(100, Math.round(taskPct * 0.4 + state.aptPct * 0.35 + state.commPct * 0.25));
+  document.getElementById('overall-bar').style.width = overall + '%';
+  document.getElementById('overall-pct').textContent = overall + '%';
+}
+
+// ══════════════════════════════════════════════
+// MOCK INTERVIEW (AI)
+// ══════════════════════════════════════════════
+const interviewBanks = {
+  general: ["Tell me about yourself.", "Why do you want to join our company?", "What are your strengths and weaknesses?", "Where do you see yourself in 5 years?", "Why should we hire you over other candidates?", "How do you handle work pressure and tight deadlines?", "Describe your ideal work environment."],
+  technical: ["Explain the difference between a stack and a queue with real-world examples.", "What is database normalization? Explain 1NF, 2NF, 3NF.", "What is the time complexity of Binary Search and why?", "Explain polymorphism in OOP with a real example.", "What is the difference between TCP and UDP?", "What is deadlock and how do you prevent it in an OS?", "Explain the concept of a RESTful API."],
+  behavioral: ["Describe a time you faced a major challenge at work/college and how you overcame it.", "Tell me about a time you worked effectively in a team on a difficult project.", "Give an example of when you showed leadership.", "Describe a time you failed. What did you learn from it?", "Tell me about a time you had a conflict with a teammate and how you resolved it."],
+  gd: ["Should AI replace human jobs?", "Work from home vs office — which is better for productivity?", "Social media: boon or bane for youth?", "Should engineering be compulsory in India?", "Climate change — whose responsibility is it?"]
+};
+
+let currentPrompts = [], promptIdx = 0;
+
+function addBubble(role, text) {
+  const area = document.getElementById('chat-window');
+  const d = document.createElement('div');
+  d.className = 'bubble ' + (role === 'ai' ? 'bubble-ai' : 'bubble-user');
+  if (role === 'ai') d.innerHTML = `<div class="ai-badge">AI Interviewer</div>${text}`;
+  else d.textContent = text;
+  area.appendChild(d);
+  area.scrollTop = area.scrollHeight;
+}
+
+function addThinking() {
+  const area = document.getElementById('chat-window');
+  const d = document.createElement('div');
+  d.className = 'bubble bubble-thinking'; d.id = 'thinking';
+  d.innerHTML = '<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  area.appendChild(d);
+  area.scrollTop = area.scrollHeight;
+}
+
+function startInterview() {
+  const type = document.getElementById('int-type').value;
+  const company = document.getElementById('int-company').value;
+  currentPrompts = [...interviewBanks[type]].sort(() => Math.random() - .5);
+  promptIdx = 0;
+  document.getElementById('chat-window').innerHTML = '';
+  addBubble('ai', `Hello! I'm your AI interviewer${company ? ' for <strong>' + company + '</strong>' : ''}. Ready to start your <strong>${type}</strong> interview. Let's begin — take your time and answer naturally!`);
+  setTimeout(() => addBubble('ai', currentPrompts[0]), 600);
+}
+
+function clearInterview() {
+  document.getElementById('chat-window').innerHTML = '';
+  currentPrompts = []; promptIdx = 0;
+}
+
+async function sendAnswer() {
+  const inp = document.getElementById('user-answer');
+  const text = inp.value.trim();
+  if (!text) return;
+  if (!currentPrompts.length) { addBubble('ai', 'Please click <strong>Start Interview</strong> first to begin a session.'); return; }
+  addBubble('user', text);
+  inp.value = '';
+  addThinking();
+  state.interview++;
+  updateDash();
+  const question = currentPrompts[promptIdx];
+  const type = document.getElementById('int-type').value;
+  const company = document.getElementById('int-company').value;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are an experienced campus placement interviewer${company ? ' at ' + company : ''} conducting a ${type} interview round.
+The question asked was: "${question}"
+The candidate answered: "${text}"
+Provide: 1) Brief feedback on their answer (2-3 sentences — what was good, what to improve). 2) Then ask the next relevant interview question. Be encouraging, concise, and professional. Don't use markdown formatting — plain text only.`
+        }]
+      })
+    });
+    const data = await res.json();
+    document.getElementById('thinking')?.remove();
+    const reply = data.content.map(i => i.text || '').join('');
+    addBubble('ai', reply);
+    promptIdx = (promptIdx + 1) % currentPrompts.length;
+  } catch (e) {
+    document.getElementById('thinking')?.remove();
+    addBubble('ai', 'Connection error. Please check your internet and try again.');
+  }
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+updateDash();
+updateOverall();
+</script>
+</body>
+</html>
